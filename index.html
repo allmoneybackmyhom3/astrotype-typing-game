@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroType — Bảo Vệ Phi Thuyền &amp; Học Từ Vựng Tiếng Anh</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🚀</div>
+        <div>
+          <h1>AstroType</h1>
+          <p class="subtitle">Gõ từ tiếng Anh phá thiên thạch — Ôn nghĩa từ mới sau mỗi trận</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <label class="select-wrap">
+          <span>Chủ đề</span>
+          <select id="topicSelect" aria-label="Chọn chủ đề từ vựng">
+            <option value="all">Tổng hợp (3.000+ từ)</option>
+            <option value="daily">Đời sống &amp; Giao tiếp</option>
+            <option value="work">Công việc &amp; Kinh doanh</option>
+            <option value="tech">Công nghệ &amp; Khoa học</option>
+            <option value="travel">Du lịch &amp; Thiên nhiên</option>
+            <option value="health">Sức khỏe &amp; Thể thao</option>
+            <option value="society">Xã hội &amp; Văn hóa</option>
+            <option value="academic">Học thuật &amp; IELTS</option>
+            <option value="lifestyle">Giải trí &amp; Phong cách</option>
+            <option value="custom">Bộ từ tự tạo</option>
+          </select>
+        </label>
+
+        <label class="select-wrap">
+          <span>Chế độ</span>
+          <select id="modeSelect" aria-label="Chọn chế độ chơi">
+            <option value="survival">Sinh tồn</option>
+            <option value="time">Theo thời gian</option>
+            <option value="words">Theo số từ</option>
+          </select>
+        </label>
+
+        <label class="select-wrap hidden" id="modeValueWrap">
+          <span id="modeValueLabel">Thời gian</span>
+          <select id="modeValueSelect" aria-label="Chọn thời gian hoặc số từ"></select>
+        </label>
+
+        <label class="select-wrap">
+          <span>Độ khó</span>
+          <select id="difficultySelect" aria-label="Chọn độ khó">
+            <option value="easy">Dễ (Chậm)</option>
+            <option value="normal" selected>Vừa</option>
+            <option value="hard">Khó (Nhanh)</option>
+          </select>
+        </label>
+
+        <button id="voiceToggleBtn" class="pill-btn" type="button" aria-pressed="true" title="Phát âm tiếng Anh khi phá vỡ thiên thạch">
+          🗣️ Đọc từ: Bật
+        </button>
+        <button id="soundToggleBtn" class="pill-btn" type="button" aria-pressed="true">
+          🔊 Âm thanh: Bật
+        </button>
+        <button id="customVocabBtn" class="pill-btn accent" type="button">
+          ✨ Thêm từ riêng
+        </button>
+      </div>
+    </header>
+
+    <section class="hud-grid" aria-label="Thông số trận đấu">
+      <div class="hud-card">
+        <span class="hud-label">Điểm số</span>
+        <strong class="hud-value accent" id="scoreVal">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Đã phá</span>
+        <strong class="hud-value" id="destroyedVal">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label" id="progressHudLabel">Đợt (Wave)</span>
+        <strong class="hud-value" id="waveVal">1</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Combo / WPM</span>
+        <strong class="hud-value" id="comboWpmVal">x0 · 0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Giáp phi thuyền</span>
+        <strong class="hud-value hearts" id="heartsVal">❤️❤️❤️❤️❤️</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Kỷ lục</span>
+        <strong class="hud-value" id="bestVal">0</strong>
+      </div>
+    </section>
+
+    <main class="stage-card">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+        <div class="stage-overlay" id="startOverlay">
+          <div class="overlay-box">
+            <span class="overlay-badge">Sẵn sàng xuất kích</span>
+            <h2>Bảo vệ phi thuyền khỏi mưa thiên thạch!</h2>
+            <p>
+              Mỗi thiên thạch chỉ hiển thị <strong>từ tiếng Anh</strong>. Gõ đúng toàn bộ từ đó để bắn tia laser phá vỡ thiên thạch —
+              ngay khi vỡ sẽ hiện <strong>nghĩa tiếng Việt</strong> và có <strong>giọng đọc phát âm tiếng Anh</strong>.
+            </p>
+            <div class="overlay-actions">
+              <button id="startBtn" class="action-btn primary" type="button">▶ Bắt đầu chơi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-overlay hidden" id="pauseOverlay">
+          <div class="overlay-box compact">
+            <h2>Tạm dừng</h2>
+            <p>Nhấn tiếp tục hoặc kết thúc sớm để xem bảng nghĩa từ vựng.</p>
+            <div class="overlay-actions">
+              <button id="resumeBtn" class="action-btn primary" type="button">▶ Tiếp tục</button>
+              <button id="replayFromPauseBtn" class="action-btn secondary" type="button">↻ Replay</button>
+              <button id="finishEarlyBtn" class="action-btn secondary" type="button">📖 Kết thúc &amp; Học từ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-overlay hidden" id="endOverlay" aria-live="polite">
+          <div class="overlay-box end-overlay-box">
+            <div class="end-overlay-header">
+              <div>
+                <span class="overlay-badge" id="reviewBadge">Giáp phi thuyền đã vỡ!</span>
+                <h2 id="reviewTitle">Kết thúc lượt chơi &amp; Từ vựng vừa học</h2>
+              </div>
+              <div class="summary-strip inline-summary">
+                <div class="summary-box">
+                  <span>Điểm</span>
+                  <strong id="finalScore">0</strong>
+                </div>
+                <div class="summary-box">
+                  <span>Đã phá</span>
+                  <strong id="finalDestroyed">0</strong>
+                </div>
+                <div class="summary-box">
+                  <span>WPM</span>
+                  <strong id="finalWpm">0</strong>
+                </div>
+                <div class="summary-box">
+                  <span>Chính xác</span>
+                  <strong id="finalAcc">100%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="vocab-toolbar">
+              <div class="filter-tabs" id="vocabFilterTabs">
+                <button type="button" class="tab-btn active" data-filter="all">Tất cả (<span id="countAll">0</span>)</button>
+                <button type="button" class="tab-btn" data-filter="missed">Cần ôn / Bị lỡ (<span id="countMissed">0</span>)</button>
+                <button type="button" class="tab-btn" data-filter="hit">Đã phá (<span id="countHit">0</span>)</button>
+              </div>
+              <span class="vocab-tip">Bấm 🔊 để nghe phát âm</span>
+            </div>
+
+            <div class="vocab-list stage-vocab-list" id="vocabList"></div>
+
+            <div class="overlay-actions end-actions">
+              <button id="practiceMissedBtn" class="action-btn secondary hidden" type="button">🎯 Ôn lại từ bị lỡ</button>
+              <button id="playAgainBtn" class="action-btn primary" type="button">↻ Replay (Chơi lại)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="typing-dock">
+        <div class="target-status">
+          <span class="dock-label">Đang khóa mục tiêu:</span>
+          <span class="locked-word" id="lockedWordLabel">Chưa chọn — gõ chữ cái đầu của thiên thạch bất kỳ</span>
+        </div>
+
+        <div class="input-display-wrap">
+          <div class="typed-buffer" id="typedBuffer" aria-live="polite">
+            <span class="placeholder">Gõ trực tiếp trên bàn phím...</span>
+          </div>
+          <input
+            id="mobileInput"
+            class="mobile-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Ô nhập từ tiếng Anh"
+          />
+          <div class="dock-buttons">
+            <button id="clearWordBtn" class="action-btn secondary small" type="button" title="Xóa từ đang gõ (Esc)">Hủy từ (Esc)</button>
+            <button id="replayDockBtn" class="action-btn secondary small" type="button" title="Chơi lại từ đầu">↻ Replay</button>
+            <button id="pauseBtn" class="action-btn secondary small" type="button">⏸ Tạm dừng</button>
+            <button id="endBtn" class="action-btn secondary small" type="button">📖 Kết thúc &amp; Học từ</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Custom Vocabulary Modal -->
+    <section class="modal-backdrop hidden" id="customModal" aria-label="Thêm bộ từ vựng tiếng Anh riêng">
+      <div class="modal-card custom-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-badge">Tự tạo bộ từ</span>
+            <h2>Danh sách từ vựng tiếng Anh của bạn</h2>
+          </div>
+          <button id="closeCustomBtn" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+        </div>
+
+        <p class="helper-text">
+          Nhập mỗi dòng theo mẫu: <code>từ_tiếng_anh : nghĩa tiếng Việt</code> (hoặc dùng dấu <code>-</code>).
+          Chỉ hỗ trợ ký tự chữ cái tiếng Anh (a-z).
+        </p>
+
+        <textarea id="customVocabInput" class="vocab-textarea" rows="8" placeholder="resilient : kiên cường&#10;momentum : động lực&#10;optimize : tối ưu hóa"></textarea>
+
+        <div class="modal-footer">
+          <button id="resetCustomBtn" class="action-btn secondary" type="button">Khôi phục mẫu</button>
+          <button id="saveCustomPlayBtn" class="action-btn primary" type="button">💾 Lưu &amp; Chơi ngay</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
